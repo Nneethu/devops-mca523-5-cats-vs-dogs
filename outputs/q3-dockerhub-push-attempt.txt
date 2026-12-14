@@ -1,0 +1,9 @@
+$ docker push nneethu/simple-notes:v1.0.0
+... (layer upload attempts elided) ...
+docker : push access denied, repository does not exist or may require authorization:
+insufficient_scope: authorization failed   (exit 1)
+NOTE: This machine is not logged in to Docker Hub as user "nneethu".
+The image is built and tagged locally (nneethu/simple-notes:v1.0.0 - see q3-docker-image-tag.txt).
+Run:  docker login -u <your-dockerhub-username>  then  docker push <username>/simple-notes:v1.0.0
+Registry push IS demonstrated successfully in Q2.a via GHCR (ghcr.io/nneethu/devops-mca523-5-cats-vs-dogs)
+by the GitHub Actions pipeline - see Q2.a evidence.
