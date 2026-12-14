@@ -1,0 +1,29 @@
+# Q1.b - Helm values. Change a value + `helm upgrade` (no YAML edits needed):
+#   helm upgrade cats-vs-dogs ./helm/cats-vs-dogs -n helm-demo \
+#     --set replicaCount=3 --set image.tag=v2 --set config.MESSAGE="..." 
+replicaCount: 2
+
+image:
+  repository: cats-vs-dogs
+  tag: "v1"
+  pullPolicy: Never   # image pre-loaded into Minikube; use IfNotPresent + registry in production
+
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30081
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+config:
+  APP_NAME: "Cats vs Dogs (Helm)"
+  APP_ENV: "production"
+  MESSAGE: "Vote for your favourite pet! (deployed with Helm v1)"
+  LOG_LEVEL: "info"
+  APP_VERSION: "v1.0.0"

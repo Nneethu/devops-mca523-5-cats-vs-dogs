@@ -1,0 +1,49 @@
+# Q3 - docker-compose.yml : Node.js app + MongoDB
+# Networking: both services share the bridge network "devops-net".
+# Persistence: named volume "mongo-data" stores MongoDB data across restarts.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_VERSION: "v1.0.0"
+    image: nneethu/simple-notes:v1.0.0
+    container_name: q3-node-app
+    environment:
+      PORT: "3000"
+      APP_VERSION: "v1.0.0"
+      MONGODB_URI: "mongodb://mongo:27017/devopsdb"
+    ports:
+      - "3002:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - devops-net
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    container_name: q3-mongodb
+    environment:
+      MONGO_INITDB_DATABASE: "devopsdb"
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - devops-net
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+
+networks:
+  devops-net:
+    driver: bridge

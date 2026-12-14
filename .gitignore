@@ -1,0 +1,3 @@
+node_modules/
+# NOTE: screenshots/, outputs/ and the YAML files are intentionally committed as evidence.
+# k8s/secret.yaml contains only a throwaway SAMPLE credential - never commit real secrets.

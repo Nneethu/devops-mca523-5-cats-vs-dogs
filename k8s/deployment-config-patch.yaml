@@ -1,0 +1,17 @@
+# Q1.b (step 3+4) - Patch applied to the SAME Deployment to inject the
+# ConfigMap and Secret as environment variables, without rebuilding the image:
+#   kubectl patch deployment cats-vs-dogs --patch-file k8s/deployment-config-patch.yaml
+# (stdin equivalent: kubectl patch deployment cats-vs-dogs -p '<this content>')
+spec:
+  template:
+    spec:
+      containers:
+        - name: cats-vs-dogs
+          envFrom:
+            - configMapRef:
+                name: cats-app-config
+            - secretRef:
+                name: cats-db-secret
+          env:
+            - name: APP_VERSION
+              value: "v2.0.0"

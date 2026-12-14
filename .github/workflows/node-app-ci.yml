@@ -1,0 +1,40 @@
+# Q3 - GitHub Actions workflow for the simple Node.js application.
+# Runs automatically on every push / pull request to main:
+# installs dependencies and checks that the application builds successfully.
+name: NodeApp-Q3-CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "node-app-q3/**"
+      - ".github/workflows/node-app-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "node-app-q3/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        working-directory: node-app-q3
+        run: npm install
+
+      - name: Check the application builds successfully
+        working-directory: node-app-q3
+        run: |
+          npm run build
+          npm test
+
+      - name: Build Docker image (verification)
+        run: docker build -t nneethu/simple-notes:v1.0.0 node-app-q3

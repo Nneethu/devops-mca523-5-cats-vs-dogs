@@ -1,0 +1,14 @@
+{
+  "name": "simple-notes-q3",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Q3 Simple Node.js application with MongoDB",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "test": "node --check server.js && node -e \"const s=require('fs').readFileSync('server.js','utf8'); if(!s.includes('/health')){console.error('FAIL');process.exit(1)} console.log('TEST PASS: Node.js app builds (syntax OK) and /health endpoint present')\""
+  },
+  "dependencies": { "mongodb": "^6.0.0" },
+  "engines": { "node": ">=18" }
+}

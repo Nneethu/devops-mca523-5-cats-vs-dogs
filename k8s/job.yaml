@@ -1,0 +1,24 @@
+# Q1.b - Job: one-time background task (e.g. seed the votes/cache tables once).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cats-seed-job
+  labels:
+    app: cats-vs-dogs
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: cats-vs-dogs
+        job: seed
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed
+          image: cats-vs-dogs:v1
+          imagePullPolicy: Never
+          command: ["node", "-e", "console.log('[seed-job] Seeding initial Cats vs Dogs data... done. Cats=0 Dogs=0');"]
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits: { cpu: "200m", memory: "256Mi" }

@@ -1,0 +1,28 @@
+# Q2.b - Alertmanager configuration: route alerts to the operations team.
+# In production set a real ops webhook / e-mail (SMTP) receiver below and
+# protect it with secrets - never commit real credentials here.
+route:
+  receiver: ops-team
+  group_by: ["alertname", "severity"]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 5m
+  routes:
+    - match:
+        severity: critical
+      receiver: ops-team-critical
+
+receivers:
+  - name: ops-team
+    webhook_configs:
+      - url: "http://host.docker.internal:5001/alerts"
+        send_resolved: true
+
+  - name: ops-team-critical
+    webhook_configs:
+      - url: "http://host.docker.internal:5001/alerts-critical"
+        send_resolved: true
+    # email_configs:        # uncomment with real SMTP values in production
+    #   - to: "ops-team@example.com"
+    #     from: "alertmanager@example.com"
+    #     subject: "[CRITICAL] {{ .CommonAnnotations.summary }}"

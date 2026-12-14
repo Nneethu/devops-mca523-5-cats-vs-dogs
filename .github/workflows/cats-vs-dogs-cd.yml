@@ -1,0 +1,78 @@
+# Q2.a - CI/CD pipeline (GitHub Actions)
+# Trigger: automatically on every push to main that touches the Cats vs Dogs app.
+# Stages: test -> build Docker image -> push to GHCR (container registry) -> deploy to Kubernetes.
+# Deploy stage runs only when the KUBECONFIG secret is configured (Settings > Secrets > Actions);
+# the same kubectl command is verified locally in this submission (see PDF Q2.a).
+name: CatsVsDogs-CI-CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cats-vs-dogs-app/**"
+      - "k8s/**"
+      - ".github/workflows/cats-vs-dogs-cd.yml"
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: cats-vs-dogs
+  REGISTRY: ghcr.io
+
+jobs:
+  build-test-push-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: 1. Checkout code (triggered by push to GitHub)
+        uses: actions/checkout@v4
+
+      - name: 2. Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 3. Automated testing stage
+        working-directory: cats-vs-dogs-app
+        run: |
+          npm install
+          npm run build
+          npm test
+
+      - name: 4. Build Docker image
+        run: docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} -t ${{ env.IMAGE_NAME }}:latest cats-vs-dogs-app
+
+      - name: 5. Log in to container registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 6. Push image to container registry (GHCR)
+        run: |
+          IMAGE_ID=${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
+          IMAGE_ID=$(echo $IMAGE_ID | tr '[A-Z]' '[a-z]')
+          docker tag ${{ env.IMAGE_NAME }}:${{ github.sha }} $IMAGE_ID:${{ github.sha }}
+          docker tag ${{ env.IMAGE_NAME }}:${{ github.sha }} $IMAGE_ID:latest
+          docker push $IMAGE_ID:${{ github.sha }}
+          docker push $IMAGE_ID:latest
+          echo "Pushed: $IMAGE_ID:${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+
+      - name: 7. Automated deployment to Kubernetes (rolling update)
+        env:
+          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
+        if: env.KUBECONFIG_SECRET != ''
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_SECRET" | base64 -d > ~/.kube/config
+          IMAGE_ID=${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
+          IMAGE_ID=$(echo $IMAGE_ID | tr '[A-Z]' '[a-z]')
+          kubectl set image deployment/cats-vs-dogs cats-vs-dogs=$IMAGE_ID:${{ github.sha }}
+          kubectl rollout status deployment/cats-vs-dogs --timeout=180s
+          kubectl get pods,deployments -l app=cats-vs-dogs
+
+      - name: Deployment skipped notice
+        if: env.KUBECONFIG_SECRET == ''
+        run: echo "NOTE: KUBECONFIG secret not set on this repo, so the Kubernetes deploy step was skipped in CI. The identical kubectl commands were run and verified locally (see PDF Q2.a). Add the secret to enable in-cluster deployment from every push."

@@ -1,0 +1,63 @@
+{
+  "uid": "cats-vs-dogs-dash",
+  "title": "Cats vs Dogs - Application Monitoring (Q2.b)",
+  "description": "Prometheus metrics from the Cats vs Dogs app /metrics endpoint: availability, request rate, memory, CPU.",
+  "tags": ["cats-vs-dogs", "mca523-5", "q2b"],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 0,
+  "time": { "from": "now-15m", "to": "now" },
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "1. Pod / App Availability (up)",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "up{job=\"cats-vs-dogs\"}", "legendFormat": "up", "refId": "A" }],
+      "options": { "colorMode": "value", "graphMode": "none", "textMode": "value" },
+      "fieldConfig": { "defaults": { "mappings": [
+        { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" } } },
+        { "type": "value", "options": { "1": { "text": "UP", "color": "green" } } }
+      ] }, "overrides": [] }
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "2. HTTP Request Rate (req/s)",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "rate(http_requests_total{job=\"cats-vs-dogs\"}[1m])", "legendFormat": "req/s", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] }
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "3. Memory Consumption (process_memory_bytes)",
+      "gridPos": { "h": 6, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "process_memory_bytes{job=\"cats-vs-dogs\"}", "legendFormat": "resident memory", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "bytes" }, "overrides": [] }
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "4. CPU Usage (rate of process_cpu_seconds_total)",
+      "gridPos": { "h": 6, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "rate(process_cpu_seconds_total{job=\"cats-vs-dogs\"}[1m])", "legendFormat": "cpu cores", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "5. Cats vs Dogs Votes Cast",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "cats_votes_total{job=\"cats-vs-dogs\"}", "legendFormat": "cats", "refId": "A" },
+        { "expr": "dogs_votes_total{job=\"cats-vs-dogs\"}", "legendFormat": "dogs", "refId": "B" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "6. Total HTTP Requests (counter)",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "http_requests_total{job=\"cats-vs-dogs\"}", "legendFormat": "total requests", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "short" }, "overrides": [] }
+    }
+  ]
+}

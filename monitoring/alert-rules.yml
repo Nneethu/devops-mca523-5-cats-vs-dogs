@@ -1,0 +1,33 @@
+# Q2.b - Alert rules (evaluated by Prometheus, sent to Alertmanager)
+groups:
+  - name: cats-vs-dogs-alerts
+    rules:
+      - alert: AppDown
+        expr: up{job="cats-vs-dogs"} == 0
+        for: 15s
+        labels:
+          severity: critical
+          team: operations
+        annotations:
+          summary: "Cats vs Dogs application is DOWN"
+          description: "Prometheus cannot scrape job cats-vs-dogs (up=0) for over 15s. Check pods: kubectl get pods -l app=cats-vs-dogs"
+
+      - alert: HighRequestRate
+        expr: rate(http_requests_total{job="cats-vs-dogs"}[2m]) > 20
+        for: 1m
+        labels:
+          severity: warning
+          team: operations
+        annotations:
+          summary: "High request rate on Cats vs Dogs"
+          description: "Request rate exceeds 20 req/s for 1 minute. Consider scaling replicas."
+
+      - alert: HighMemoryUsage
+        expr: process_memory_bytes{job="cats-vs-dogs"} > 400000000
+        for: 1m
+        labels:
+          severity: warning
+          team: operations
+        annotations:
+          summary: "High memory usage on Cats vs Dogs"
+          description: "Resident memory exceeds 400 MB. Check for memory leaks / increase limits."

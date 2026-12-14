@@ -1,0 +1,17 @@
+# Q1.b - ConfigMap: non-sensitive configuration, injected WITHOUT rebuilding the image.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cats-app-config
+  labels:
+    app: cats-vs-dogs
+data:
+  APP_NAME: "Cats vs Dogs"
+  APP_ENV: "production"
+  MESSAGE: "Vote for your favourite pet! (config from ConfigMap)"
+  LOG_LEVEL: "info"
+  # also mountable as a file (/etc/app/config.txt) when volume-mounted
+  config.txt: |
+    app=CatsVsDogs
+    colourTheme=blue
+    maintenanceWindow=all

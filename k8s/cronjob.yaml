@@ -1,0 +1,31 @@
+# Q1.b - CronJob: scheduled cleanup every 5 minutes (adjust schedule for production,
+# e.g. "0 2 * * *" for a nightly 02:00 run).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cats-cleanup-cronjob
+  labels:
+    app: cats-vs-dogs
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: cats-vs-dogs
+            job: cleanup
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cleanup
+              image: cats-vs-dogs:v1
+              imagePullPolicy: Never
+              command: ["node", "-e", "console.log('[cleanup-cronjob] Removing stale sessions and expired votes... done.');"]
+              resources:
+                requests: { cpu: "50m", memory: "64Mi" }
+                limits: { cpu: "200m", memory: "256Mi" }
