@@ -8,7 +8,7 @@ services:
       dockerfile: Dockerfile
       args:
         APP_VERSION: "v1.0.0"
-    image: nneethu/simple-notes:v1.0.0
+    image: neethusajeeve/simple-notes:v1.0.0
     container_name: q3-node-app
     environment:
       PORT: "3000"
