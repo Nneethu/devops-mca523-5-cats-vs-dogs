@@ -75,4 +75,5 @@ jobs:
 
       - name: Deployment skipped notice
         if: env.KUBECONFIG_SECRET == ''
-        run: echo "NOTE: KUBECONFIG secret not set on this repo, so the Kubernetes deploy step was skipped in CI. The identical kubectl commands were run and verified locally (see PDF Q2.a). Add the secret to enable in-cluster deployment from every push."
+        run: |
+          echo "NOTE - KUBECONFIG secret not set on this repo, so the Kubernetes deploy step was skipped in CI. The identical kubectl commands were run and verified locally (see PDF Q2.a). Add the secret to enable in-cluster deployment from every push."
