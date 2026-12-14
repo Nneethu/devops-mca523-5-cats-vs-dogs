@@ -8,7 +8,7 @@ const APP_VERSION = process.env.APP_VERSION || 'v1.0.0';
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://mongo:27017/devopsdb';
 
 let notes = [
-  { title: 'Welcome', body: 'This note is served by the Node.js app (Q3). Data is persisted in MongoDB when connected.' }
+  { title: 'Welcome', body: 'This note is served by the Node.js app (Q3) and was updated via a feature branch + Pull Request. Data is persisted in MongoDB when connected.' }
 ];
 let mongoStatus = 'connecting...';
 
